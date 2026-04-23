@@ -98,7 +98,21 @@ if not df.empty:
     # ---------------------------
     st.subheader("⏱️ Promedio cada 10 minutos")
 
-    df_resampled = df.set_index("_time").resample("10min").mean().dropna()
+    #df_resampled = df.set_index("_time").resample("10min").mean().dropna()
+    # Asegurar tipos numéricos
+    df["temperature"] = pd.to_numeric(df["temperature"], errors="coerce")
+    df["humidity"] = pd.to_numeric(df["humidity"], errors="coerce")
+    
+    # Asegurar datetime index
+    df["_time"] = pd.to_datetime(df["_time"])
+    
+    # Resample SOLO columnas numéricas
+    df_resampled = (
+        df.set_index("_time")[["temperature", "humidity"]]
+        .resample("10min")
+        .mean()
+        .dropna()
+    )
 
     fig2 = px.line(
         df_resampled,
